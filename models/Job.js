@@ -41,6 +41,11 @@ const jobSchema = new mongoose.Schema({
         ref: 'Company',
         required: [true, 'Company reference is required']
     },
+    postedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: [true, 'User reference is required']
+    },
     postedDate: {
         type: Date,
         default: Date.now

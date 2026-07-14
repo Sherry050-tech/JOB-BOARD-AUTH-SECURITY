@@ -6,6 +6,7 @@ const {
     updateCompany,
     deleteCompany
 } = require('../controllers/companyController');
+const { protect, authorize } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -16,6 +17,6 @@ router.route('/')
 router.route('/:id')
     .get(getCompany)
     .put(updateCompany)
-    .delete(deleteCompany);
+    .delete(protect, authorize('admin'), deleteCompany);
 
 module.exports = router;

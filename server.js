@@ -9,6 +9,7 @@ const requestLogger = require('./middleware/logger');
 const companies = require('./routes/companies');
 const jobs = require('./routes/jobs');
 const applications = require('./routes/applications');
+const auth = require('./routes/auth');
 
 // Connect to database
 const connectDB = async () => {
@@ -44,6 +45,7 @@ app.get('/', (req, res) => {
 });
 
 // Mount routers
+app.use('/auth', auth);
 app.use('/companies', companies);
 app.use('/jobs', jobs);
 app.use('/applications', applications);

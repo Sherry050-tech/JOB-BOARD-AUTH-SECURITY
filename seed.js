@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Company = require('./models/Company');
 const Job = require('./models/Job');
 const Application = require('./models/Application');
+const User = require('./models/User');
 
 const seedData = async () => {
     try {
@@ -18,7 +19,33 @@ const seedData = async () => {
         await Company.deleteMany();
         await Job.deleteMany();
         await Application.deleteMany();
+        await User.deleteMany();
         console.log('Cleared existing data...');
+
+        // Seed Users (3)
+        const users = [
+            {
+                name: 'John Jobseeker',
+                email: 'jobseeker@example.com',
+                password: 'password123',
+                role: 'jobseeker'
+            },
+            {
+                name: 'Emma Employer',
+                email: 'employer@example.com',
+                password: 'password123',
+                role: 'employer'
+            },
+            {
+                name: 'Alex Admin',
+                email: 'admin@example.com',
+                password: 'password123',
+                role: 'admin'
+            }
+        ];
+
+        const createdUsers = await User.create(users);
+        console.log('Seeded 3 users...');
 
         // Seed Companies (5)
         const companies = [
@@ -236,7 +263,13 @@ const seedData = async () => {
             }
         ];
 
-        await Job.create(jobs);
+        const employer = createdUsers.find(u => u.role === 'employer');
+        const jobsWithEmployer = jobs.map(job => ({
+            ...job,
+            postedBy: employer._id
+        }));
+
+        await Job.create(jobsWithEmployer);
         console.log('Seeded 15 jobs...');
 
         console.log('Data import successful!');

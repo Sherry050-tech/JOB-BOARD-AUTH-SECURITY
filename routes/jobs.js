@@ -6,6 +6,7 @@ const {
     updateJob,
     deleteJob
 } = require('../controllers/jobController');
+const { protect, authorize } = require('../middleware/auth');
 
 // Include other resource routers
 const applicationRouter = require('./applications');
@@ -17,11 +18,11 @@ router.use('/:jobId/applications', applicationRouter);
 
 router.route('/')
     .get(getJobs)
-    .post(createJob);
+    .post(protect, authorize('employer'), createJob);
 
 router.route('/:id')
     .get(getJob)
-    .put(updateJob)
-    .delete(deleteJob);
+    .put(protect, updateJob)
+    .delete(protect, deleteJob);
 
 module.exports = router;

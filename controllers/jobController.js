@@ -69,6 +69,9 @@ const getJob = async (req, res, next) => {
 // @route   POST /jobs
 const createJob = async (req, res, next) => {
     try {
+        // Add user to req.body
+        req.body.postedBy = req.user.id;
+
         // Check if company exists
         if (req.body.company) {
             const companyExists = await Company.findById(req.body.company);
@@ -88,14 +91,25 @@ const createJob = async (req, res, next) => {
 // @route   PUT /jobs/:id
 const updateJob = async (req, res, next) => {
     try {
-        const job = await Job.findByIdAndUpdate(req.params.id, req.body, {
-            new: true,
-            runValidators: true
-        });
+        let job = await Job.findById(req.params.id);
 
         if (!job) {
             return res.status(404).json({ error: 'Not Found', message: `Job not found with id of ${req.params.id}` });
         }
+
+        // Make sure user is job owner
+        if (job.postedBy.toString() !== req.user.id) {
+            return res.status(403).json({
+                error: 'Forbidden',
+                message: `User ${req.user.id} is not authorized to update this job`
+            });
+        }
+
+        job = await Job.findByIdAndUpdate(req.params.id, req.body, {
+            new: true,
+            runValidators: true
+        });
+
         res.status(200).json({ success: true, data: job });
     } catch (err) {
         next(err);
@@ -106,11 +120,22 @@ const updateJob = async (req, res, next) => {
 // @route   DELETE /jobs/:id
 const deleteJob = async (req, res, next) => {
     try {
-        const job = await Job.findByIdAndDelete(req.params.id);
+        const job = await Job.findById(req.params.id);
+
         if (!job) {
             return res.status(404).json({ error: 'Not Found', message: `Job not found with id of ${req.params.id}` });
         }
-        
+
+        // Make sure user is job owner OR admin
+        if (job.postedBy.toString() !== req.user.id && req.user.role !== 'admin') {
+            return res.status(403).json({
+                error: 'Forbidden',
+                message: `User ${req.user.id} is not authorized to delete this job`
+            });
+        }
+
+        await job.deleteOne();
+
         // Also delete applications for this job
         await Application.deleteMany({ job: req.params.id });
 
